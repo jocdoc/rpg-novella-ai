@@ -1,0 +1,22 @@
+# RPG Novella AI — Required Python Libraries
+#
+# HOW TO INSTALL THESE:
+# 1. Open VS Code
+# 2. Press Ctrl + ` to open the terminal
+# 3. Type this command and press Enter:
+#
+#    pip install -r requirements.txt
+#
+# Wait for it to finish. You only need to do this once.
+
+faster-whisper>=1.0.0
+sounddevice>=0.4.6
+numpy>=1.24.0
+scipy>=1.11.0
+requests>=2.31.0
+
+# Web UI
+flask>=3.0.0
+ 
+# Word document export
+python-docx>=1.1.0

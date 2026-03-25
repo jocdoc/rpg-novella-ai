@@ -1,0 +1,21 @@
+[22:03:07] Session started
+[22:03:07] Audio file : dndtestclip1.m4a
+[22:03:07] Whisper    : tiny
+[22:03:07] AI model   : llama3
+[22:03:07] DM-only    : False
+[22:03:07] ─────────────────────────────────────────────
+[22:03:07] Step 1 of 2 — Transcribing speech to text...
+[22:03:07] This may take several minutes. Please wait.
+[22:03:07] 
+[22:03:36] Transcription complete — 597 words
+[22:03:36] Transcript saved.
+[22:03:36] 
+[22:03:36] Step 2 of 2 — Writing fantasy story...
+[22:03:36] 
+[22:05:27] Saving Word document (.docx)...
+[22:05:27] 
+[22:05:27] ─────────────────────────────────────────────
+[22:05:27] ALL DONE!
+[22:05:27] Sections processed : 1
+[22:05:27] 
+[22:05:27] Your story is ready to read below.

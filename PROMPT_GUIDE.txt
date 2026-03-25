@@ -1,0 +1,157 @@
+PROMPT_GUIDE.txt
+How to Improve the Story Output After Your First Sessions
+==========================================================
+
+After running 3-5 sessions you will start to notice
+patterns in what the AI gets right and wrong.
+This guide tells you exactly what to change and where.
+
+WHERE THE PROMPTS LIVE
+----------------------
+Open this file in VS Code:
+  rewrite\fantasy_writer.py
+
+Scroll to the section that starts with:
+  REWRITE_PROMPT = """
+
+Everything between the triple quotes is what gets
+sent to the AI. You can change any of it.
+Press Ctrl+S after making changes.
+
+
+COMMON PROBLEMS AND FIXES
+--------------------------
+
+PROBLEM: Dice rolls and rule talk still appearing in output
+-----------------------------------------------------------
+Find the REMOVE line in the prompt and add more examples.
+
+Change this:
+  "roll a d20" or "nat 20" or "what is my AC"
+
+To something like:
+  "roll a d20" or "nat 20" or "what is my AC" or
+  "I use Action Surge" or "sneak attack" or
+  "my spell save DC" or "concentration check"
+
+The more specific examples you give, the better the AI
+learns what to cut.
+
+
+PROBLEM: Output reads like a summary, not a story
+-------------------------------------------------
+Add these lines to the RULES section:
+
+  - Use sensory details: describe what characters see,
+    hear, smell, and feel
+  - Use active verbs and varied sentence lengths
+  - Show emotions through actions, not just statements
+    (say "his hands trembled" not "he was afraid")
+
+
+PROBLEM: Character names keep changing between sessions
+------------------------------------------------------
+Add a character list near the top of the prompt,
+just before TRANSCRIPT SECTION:
+
+  CHARACTERS IN THIS CAMPAIGN:
+  - Aldric: male human paladin, honorable, speaks formally
+  - Zyn: female tiefling rogue, sarcastic, distrusts authority
+  - DM narrates all world events and NPCs
+
+Update this list as your campaign grows.
+The AI will use it as a reference.
+
+
+PROBLEM: Story is too short or seems cut off
+--------------------------------------------
+Open utils\chunker.py
+Find this line:
+  WORDS_PER_CHUNK = 2000
+
+Lower it to 1500:
+  WORDS_PER_CHUNK = 1500
+
+This makes each piece smaller so the AI has more
+room to write in each section.
+
+
+PROBLEM: Story is too long and padded with repetition
+-----------------------------------------------------
+Add to the RULES section:
+  - Be concise. Every sentence must advance the scene.
+  - Do not repeat information already established.
+
+
+PROBLEM: Tone is too dark / not dark enough
+-------------------------------------------
+Find the line:
+  High fantasy tone: vivid, immersive, and literary
+
+Replace it with one of:
+
+  For darker tone:
+  Grimdark fantasy tone: morally complex, consequences
+  are real, victories are hard-won
+
+  For lighter heroic tone:
+  Heroic high fantasy tone: triumphant and epic,
+  characters face great odds but courage wins through
+
+  For comedic sessions:
+  Comedic high fantasy tone: witty and self-aware,
+  preserve funny moments from the table as comic relief
+
+
+CHANGING THE AI MODEL
+---------------------
+Different models write differently.
+Try them by adding --model NAME to your command.
+
+Examples:
+  python main.py --file session.wav --model mistral
+  python main.py --file session.wav --model llama3
+
+To download a new model:
+  ollama pull mistral
+  ollama pull gemma2
+
+Recommended models to try:
+  llama3    - default, good all-rounder
+  mistral   - faster, slightly terser prose
+  gemma2    - good creative writing, lighter weight
+
+
+CHANGING TRANSCRIPTION ACCURACY
+--------------------------------
+Add --whisper_model to your command:
+
+  python main.py --file session.wav --whisper_model small
+
+Options from fastest to most accurate:
+  tiny      - very fast, lower accuracy (testing only)
+  base      - default, good balance
+  small     - noticeably better, worth the extra time
+  medium    - very accurate, slow on older computers
+  large-v3  - best quality, needs a powerful computer
+
+For final versions of important sessions,
+use --whisper_model small at minimum.
+
+
+AFTER 5 SESSIONS: WHAT TO ADD NEXT
+-----------------------------------
+Once the basic output quality is good enough that
+you would want to read it, the most valuable
+next features to add are (in order):
+
+1. Speaker labels - knowing who said what dramatically
+   improves how the AI attributes dialogue
+
+2. Session comparison - check new sessions against
+   previous ones so character details stay consistent
+
+3. Export to Word document - for editing and sharing
+
+These are not yet in this validation build by design.
+Validate the core quality first, then build on top.

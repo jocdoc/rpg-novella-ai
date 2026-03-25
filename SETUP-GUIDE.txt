@@ -1,0 +1,265 @@
+==========================================================
+  RPG NOVELLA AI — Windows Setup Guide
+  Written for VS Code on Windows 11, no coding experience needed
+==========================================================
+
+WHAT THIS SOFTWARE DOES
+------------------------
+This program listens to a recording of your RPG session,
+converts the speech to text, then uses AI to rewrite that
+text as a high fantasy story — removing dice math, filler
+words, and table chatter, keeping only the narrative.
+
+WHAT YOU WILL DO IN ORDER
+--------------------------
+  1. Install Python
+  2. Install Ollama (the AI engine)
+  3. Download the AI writing model
+  4. Install FFmpeg (lets the program read audio files)
+  5. Create the project folder in VS Code
+  6. Install Python libraries
+  7. Run the program on a recording
+
+This will take about 20-30 minutes the first time.
+After that, running a session takes just one command.
+
+==========================================================
+STEP 1 — INSTALL PYTHON
+==========================================================
+
+1. Open your web browser and go to:
+   https://www.python.org/downloads/
+
+2. Click the big yellow "Download Python 3.x.x" button
+
+3. Run the installer that downloads
+
+4. IMPORTANT: On the very first screen of the installer,
+   check the box that says:
+   "Add Python to PATH"
+   It is at the BOTTOM of the screen. Easy to miss.
+
+5. Click "Install Now"
+
+6. When it finishes, click "Close"
+
+TO VERIFY IT WORKED:
+- Open VS Code
+- Press Ctrl and the backtick key ` together (top-left of keyboard)
+  This opens the Terminal panel at the bottom of VS Code
+- In that terminal, type exactly:
+    python --version
+  Then press Enter
+- You should see something like: Python 3.12.0
+- If you see an error, Python did not install correctly.
+  Go back and repeat Step 1, making sure to check "Add to PATH"
+
+==========================================================
+STEP 2 — INSTALL OLLAMA
+==========================================================
+
+Ollama is the program that runs the AI writing model
+on your own computer. Nothing gets sent to the internet.
+
+1. Go to: https://ollama.com/download
+2. Click "Download for Windows"
+3. Run the installer
+4. Ollama installs quietly with no visible window
+   You will see an Ollama icon appear in your system tray
+   (bottom-right of your screen, near the clock)
+
+==========================================================
+STEP 3 — DOWNLOAD THE AI WRITING MODEL
+==========================================================
+
+This downloads the actual AI that rewrites your sessions.
+It is about 4 gigabytes. Make sure you have space and
+a decent internet connection. This only happens ONCE.
+
+1. In VS Code, open the Terminal if it is not already open
+   (Press Ctrl + ` )
+
+2. Type exactly:
+     ollama pull llama3
+   Then press Enter
+
+3. You will see a progress bar as it downloads.
+   This may take 5-20 minutes depending on your connection.
+   Just leave it running.
+
+4. When it finishes you will see: "success"
+
+==========================================================
+STEP 4 — INSTALL FFMPEG
+==========================================================
+
+FFmpeg lets the program read MP3 and M4A audio files.
+If your recordings are already WAV files you can skip
+this step, but it is recommended to install it anyway.
+
+1. Go to: https://www.gyan.dev/ffmpeg/builds/
+2. Click "ffmpeg-release-essentials.zip" to download it
+3. When downloaded, right-click the zip file
+   and click "Extract All"
+4. Extract it to: C:\ffmpeg
+   (Create that folder if it does not exist)
+5. Inside C:\ffmpeg you should now see a folder like
+   "ffmpeg-6.x-essentials_build" — open it, then open
+   the "bin" folder inside. You should see ffmpeg.exe
+
+Now add FFmpeg to your PATH so Windows can find it:
+
+6. Press the Windows key and search for:
+   "Edit the system environment variables"
+   Click the result that appears
+
+7. Click "Environment Variables" button at the bottom
+
+8. In the bottom section called "System variables",
+   scroll down and double-click "Path"
+
+9. Click "New" and type:
+   C:\ffmpeg\ffmpeg-6.x-essentials_build\bin
+   (Replace the folder name with whatever yours is called)
+
+10. Click OK on all three windows to close them
+
+11. CLOSE and REOPEN VS Code entirely for this to take effect
+
+TO VERIFY:
+- In the VS Code terminal, type:
+    ffmpeg -version
+  You should see version information, not an error.
+
+==========================================================
+STEP 5 — CREATE YOUR PROJECT FOLDER
+==========================================================
+
+1. Create a new folder somewhere easy to find, such as:
+   C:\Users\YourName\Documents\rpg-novella-ai
+
+   To do this: Open File Explorer, navigate to Documents,
+   right-click in empty space, New → Folder,
+   name it "rpg-novella-ai"
+
+2. In VS Code, go to File → Open Folder
+3. Navigate to your new rpg-novella-ai folder
+4. Click "Select Folder"
+
+Now create the subfolders. In VS Code's left sidebar
+(the Explorer panel), hover over "RPG-NOVELLA-AI" at the
+top and click the New Folder icon that appears:
+
+Create these folders one at a time:
+  - capture
+  - transcription
+  - rewrite
+  - utils
+  - data
+
+Then click into "data" and create one more folder inside it:
+  - sessions
+
+Your folder structure should look like:
+  rpg-novella-ai/
+    capture/
+    transcription/
+    rewrite/
+    utils/
+    data/
+      sessions/
+
+==========================================================
+STEP 6 — CREATE THE CODE FILES
+==========================================================
+
+Each section below tells you to create a new file.
+For each one:
+
+  a. In VS Code, right-click the correct folder
+     in the left sidebar
+  b. Click "New File"
+  c. Type the filename exactly as shown
+  d. Press Enter
+  e. Copy and paste the code from SETUP_CODE.txt
+     into that file (a separate file in this project)
+  f. Press Ctrl+S to save
+
+The files you need to create are listed in SETUP_CODE.txt
+along with the code that goes in each one.
+
+==========================================================
+STEP 7 — INSTALL PYTHON LIBRARIES
+==========================================================
+
+Python libraries are extra tools the program needs.
+
+1. In VS Code, open the Terminal (Ctrl + `)
+2. Make sure the terminal shows your project folder path.
+   If it does not, type:
+     cd C:\Users\YourName\Documents\rpg-novella-ai
+   (Replace with your actual folder path)
+
+3. Type exactly:
+     pip install faster-whisper sounddevice numpy scipy requests
+   Press Enter and wait for it to finish.
+   You will see a lot of text scrolling — this is normal.
+
+==========================================================
+STEP 8 — VERIFY EVERYTHING IS READY
+==========================================================
+
+In the VS Code terminal, type:
+  python verify_setup.py
+
+This checks all your installations and tells you
+if anything is missing. Fix any items marked with ✗
+before proceeding.
+
+==========================================================
+STEP 9 — RUN YOUR FIRST SESSION
+==========================================================
+
+Place your audio recording (.wav, .mp3, or .m4a file)
+somewhere easy to find, such as your Documents folder.
+
+In the VS Code terminal, type:
+  python main.py --file "C:\Users\YourName\Documents\session1.wav"
+
+Replace the path with the actual location of your file.
+
+The program will:
+  - Transcribe the speech (this takes a few minutes)
+  - Rewrite it as fantasy prose (this takes a few minutes)
+  - Save both files to: data\sessions\session_YYYYMMDD_HHMMSS\
+
+Open that folder to find:
+  transcript.txt  — the raw transcription
+  novella.txt     — the fantasy rewrite
+  run_log.txt     — what happened, any errors
+
+==========================================================
+COMMON ERRORS AND FIXES
+==========================================================
+
+"python is not recognized"
+  → Python was not added to PATH during install.
+    Uninstall Python and reinstall, checking "Add to PATH"
+
+"No module named faster_whisper"
+  → Run the pip install command from Step 7 again
+
+"Ollama is not running"
+  → Look for the Ollama icon in your system tray
+    (bottom-right near the clock) and click it to start it.
+    If it is not there, go to Start and search "Ollama"
+
+"ffmpeg is not recognized"
+  → FFmpeg PATH was not set correctly. Repeat Step 4.
+    Make sure to fully close and reopen VS Code after.
+
+"File not found" when running main.py
+  → Check your file path. In Windows, copy the path by
+    holding Shift and right-clicking your audio file,
+    then choosing "Copy as path". Paste that directly
+    into the command.

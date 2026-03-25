@@ -1,0 +1,6 @@
+[20:59:05]  Session started
+[20:59:05]  Speech model: base
+[20:59:05]  AI model: llama3
+[20:59:05]  DM-only mode: False
+[20:59:05]  Audio source: C:\Users\piper\Downloads\dndtestclip1.m4a
+[21:00:11]  Transcription complete: 128 segments

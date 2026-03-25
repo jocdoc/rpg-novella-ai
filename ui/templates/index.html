@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RPG Novella AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet">
+
+  <style>
+    /* ── Reset & base ─────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:          #0d0f14;
+      --bg-panel:    #13161e;
+      --bg-input:    #1a1e2a;
+      --border:      #2a2f40;
+      --border-gold: #5a4a2a;
+      --gold:        #c9a84c;
+      --gold-light:  #e8c97a;
+      --gold-dim:    #7a6030;
+      --text:        #d4c9b0;
+      --text-dim:    #7a7060;
+      --text-bright: #f0e8d0;
+      --red:         #c0392b;
+      --green:       #27ae60;
+      --blue:        #2980b9;
+      --radius:      6px;
+      --shadow:      0 4px 24px rgba(0,0,0,0.6);
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Crimson Pro', Georgia, serif;
+      font-size: 16px;
+      line-height: 1.6;
+    }
+
+    /* ── Scrollbar ────────────────────────────────────── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border-gold); border-radius: 3px; }
+
+    /* ── Layout ───────────────────────────────────────── */
+    .app {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      min-height: 100vh;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 20px 40px;
+    }
+
+    /* ── Header ───────────────────────────────────────── */
+    header {
+      padding: 36px 0 24px;
+      text-align: center;
+      border-bottom: 1px solid var(--border-gold);
+      margin-bottom: 32px;
+      position: relative;
+    }
+
+    header::before, header::after {
+      content: '✦';
+      position: absolute;
+      bottom: -10px;
+      color: var(--gold);
+      font-size: 12px;
+      background: var(--bg);
+      padding: 0 8px;
+    }
+    header::before { left: 50%; transform: translateX(-50%); }
+    header::after  { display: none; }
+
+    h1 {
+      font-family: 'Cinzel', serif;
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--gold-light);
+      letter-spacing: 0.12em;
+      text-shadow: 0 0 40px rgba(201,168,76,0.3);
+    }
+
+    .subtitle {
+      margin-top: 6px;
+      font-size: 0.95rem;
+      color: var(--text-dim);
+      font-style: italic;
+      letter-spacing: 0.04em;
+    }
+
+    /* ── Status bar ───────────────────────────────────── */
+    #status-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      margin-bottom: 24px;
+      font-size: 0.88rem;
+    }
+
+    .status-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .status-dot.ok    { background: var(--green); box-shadow: 0 0 6px var(--green); }
+    .status-dot.warn  { background: var(--gold);  box-shadow: 0 0 6px var(--gold); }
+    .status-dot.error { background: var(--red);   box-shadow: 0 0 6px var(--red); }
+
+    #status-text { color: var(--text-dim); flex: 1; }
+    #model-list  { color: var(--gold-dim); font-size: 0.82rem; }
+
+    /* ── Card ─────────────────────────────────────────── */
+    .card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+
+    .card-title {
+      font-family: 'Cinzel', serif;
+      font-size: 0.78rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--gold-dim);
+      margin-bottom: 18px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* ── File drop zone ───────────────────────────────── */
+    #drop-zone {
+      border: 2px dashed var(--border-gold);
+      border-radius: var(--radius);
+      padding: 36px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    #drop-zone:hover,
+    #drop-zone.dragover {
+      border-color: var(--gold);
+      background: rgba(201,168,76,0.04);
+    }
+
+    #drop-zone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+
+    .drop-icon {
+      font-size: 2rem;
+      margin-bottom: 10px;
+      color: var(--gold-dim);
+    }
+
+    .drop-label {
+      font-size: 1rem;
+      color: var(--text-dim);
+    }
+
+    .drop-label strong {
+      color: var(--gold);
+    }
+
+    .drop-formats {
+      margin-top: 8px;
+      font-size: 0.82rem;
+      color: var(--text-dim);
+    }
+
+    #file-chosen {
+      margin-top: 12px;
+      font-size: 0.9rem;
+      color: var(--gold-light);
+      min-height: 1.2em;
+    }
+
+    /* ── Settings grid ────────────────────────────────── */
+    .settings-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 560px) {
+      .settings-grid { grid-template-columns: 1fr; }
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 6px;
+    }
+
+    .field select,
+    .field input[type="text"] {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text-bright);
+      padding: 9px 12px;
+      font-family: 'Crimson Pro', serif;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .field select:focus,
+    .field input:focus {
+      border-color: var(--gold-dim);
+    }
+
+    /* ── Toggle switch ────────────────────────────────── */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 0;
+    }
+
+    .toggle {
+      position: relative;
+      width: 44px; height: 24px;
+      flex-shrink: 0;
+    }
+
+    .toggle input { opacity: 0; width: 0; height: 0; }
+
+    .toggle-slider {
+      position: absolute;
+      inset: 0;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .toggle-slider::before {
+      content: '';
+      position: absolute;
+      width: 16px; height: 16px;
+      left: 3px; bottom: 3px;
+      background: var(--text-dim);
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+
+    .toggle input:checked + .toggle-slider {
+      background: rgba(201,168,76,0.2);
+      border-color: var(--gold-dim);
+    }
+
+    .toggle input:checked + .toggle-slider::before {
+      transform: translateX(20px);
+      background: var(--gold);
+    }
+
+    .toggle-desc strong {
+      display: block;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    .toggle-desc span {
+      font-size: 0.85rem;
+      color: var(--text-dim);
+      font-style: italic;
+    }
+
+    /* ── Start button ─────────────────────────────────── */
+    #btn-start {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, #3d2f0f, #5a4520);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius);
+      color: var(--gold-light);
+      font-family: 'Cinzel', serif;
+      font-size: 1rem;
+      letter-spacing: 0.12em;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-top: 8px;
+    }
+
+    #btn-start:hover:not(:disabled) {
+      background: linear-gradient(135deg, #5a4520, #7a6030);
+      border-color: var(--gold);
+      box-shadow: 0 0 20px rgba(201,168,76,0.15);
+    }
+
+    #btn-start:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* ── Progress panel ───────────────────────────────── */
+    #progress-panel { display: none; }
+    #progress-panel.visible { display: block; }
+
+    #progress-log {
+      background: #080a0e;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      height: 240px;
+      overflow-y: auto;
+      font-family: 'Courier New', monospace;
+      font-size: 0.82rem;
+      line-height: 1.7;
+    }
+
+    .log-line        { color: #8a9aaa; }
+    .log-line.info   { color: var(--text); }
+    .log-line.good   { color: #5dade2; }
+    .log-line.done   { color: var(--green); font-weight: bold; }
+    .log-line.error  { color: var(--red); }
+    .log-line.sep    { color: var(--border-gold); }
+
+    /* Animated spinner */
+    .spinner {
+      display: inline-block;
+      width: 10px; height: 10px;
+      border: 2px solid var(--border);
+      border-top-color: var(--gold);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* ── Output panel ─────────────────────────────────── */
+    #output-panel { display: none; }
+    #output-panel.visible { display: block; }
+
+    .output-actions {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .btn-action {
+      padding: 9px 20px;
+      border-radius: var(--radius);
+      font-family: 'Cinzel', serif;
+      font-size: 0.78rem;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      border: 1px solid;
+      transition: all 0.2s;
+    }
+
+    .btn-download {
+      background: linear-gradient(135deg, #1a3a1a, #1f4a1f);
+      border-color: #2d6a2d;
+      color: #7dcea0;
+    }
+    .btn-download:hover {
+      background: linear-gradient(135deg, #1f4a1f, #266226);
+      border-color: #3a8a3a;
+      box-shadow: 0 0 12px rgba(46,204,113,0.15);
+    }
+
+    .btn-transcript {
+      background: var(--bg-input);
+      border-color: var(--border);
+      color: var(--text-dim);
+    }
+    .btn-transcript:hover {
+      border-color: var(--gold-dim);
+      color: var(--gold);
+    }
+
+    .btn-new {
+      background: var(--bg-input);
+      border-color: var(--border);
+      color: var(--text-dim);
+      margin-left: auto;
+    }
+    .btn-new:hover {
+      border-color: var(--border-gold);
+      color: var(--text);
+    }
+
+    /* Story reader */
+    #story-reader {
+      background: #0a0c10;
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius);
+      padding: 40px 48px;
+      max-height: 600px;
+      overflow-y: auto;
+      line-height: 1.9;
+    }
+
+    #story-content {
+      font-family: 'Crimson Pro', Georgia, serif;
+      font-size: 1.05rem;
+      color: var(--text);
+    }
+
+    #story-content h1 {
+      font-family: 'Cinzel', serif;
+      font-size: 1.6rem;
+      color: var(--gold-light);
+      text-align: center;
+      margin-bottom: 8px;
+      letter-spacing: 0.08em;
+    }
+
+    #story-content h2 {
+      font-family: 'Cinzel', serif;
+      font-size: 1.1rem;
+      color: var(--gold);
+      margin: 32px 0 16px;
+      letter-spacing: 0.1em;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-gold);
+    }
+
+    #story-content p {
+      margin-bottom: 1.1em;
+      text-indent: 1.8em;
+    }
+
+    #story-content p:first-of-type {
+      text-indent: 0;
+    }
+
+    #story-content hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 24px 0;
+    }
+
+    /* ── Footer ───────────────────────────────────────── */
+    footer {
+      text-align: center;
+      padding: 24px 0 0;
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      border-top: 1px solid var(--border);
+      margin-top: 32px;
+    }
+
+  </style>
+</head>
+
+<body>
+<div class="app">
+
+  <!-- Header -->
+  <header>
+    <h1>⚔ RPG Novella AI</h1>
+    <p class="subtitle">Transform your session recordings into high fantasy prose</p>
+  </header>
+
+  <!-- Main content -->
+  <main>
+
+    <!-- System status -->
+    <div id="status-bar">
+      <div class="status-dot warn" id="status-dot"></div>
+      <span id="status-text">Checking system status...</span>
+      <span id="model-list"></span>
+    </div>
+
+    <!-- Upload card -->
+    <div class="card" id="upload-card">
+      <div class="card-title">Session Recording</div>
+
+      <div id="drop-zone">
+        <input type="file" id="file-input"
+               accept=".wav,.mp3,.m4a,.ogg,.flac,.mp4,.webm">
+        <div class="drop-icon">🎙</div>
+        <div class="drop-label">
+          <strong>Click to choose</strong> your audio file<br>
+          or drag and drop it here
+        </div>
+        <div class="drop-formats">
+          Supported formats: WAV · MP3 · M4A · OGG · FLAC
+        </div>
+      </div>
+
+      <div id="file-chosen"></div>
+    </div>
+
+    <!-- Settings card -->
+    <div class="card" id="settings-card">
+      <div class="card-title">Settings</div>
+
+      <div class="settings-grid">
+        <div class="field">
+          <label>Speech Accuracy</label>
+          <select id="whisper-model">
+            <option value="tiny">Tiny — fastest, lower accuracy</option>
+            <option value="base" selected>Base — recommended starting point</option>
+            <option value="small">Small — better accuracy, slower</option>
+            <option value="medium">Medium — very accurate, slow</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>AI Writing Model</label>
+          <select id="llm-model">
+            <option value="llama3" selected>llama3 (default)</option>
+            <option value="mistral">mistral</option>
+            <option value="gemma2">gemma2</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="toggle-row">
+        <label class="toggle">
+          <input type="checkbox" id="dm-only-toggle">
+          <span class="toggle-slider"></span>
+        </label>
+        <div class="toggle-desc">
+          <strong>DM-Only Narration Mode</strong>
+          <span>Focus the story on Dungeon Master narration.
+                Player dialogue becomes brief action summaries.</span>
+        </div>
+      </div>
+
+      <button id="btn-start" disabled>
+        ✦ &nbsp; Begin Session Transcription
+      </button>
+    </div>
+
+    <!-- Progress card -->
+    <div class="card" id="progress-panel">
+      <div class="card-title">
+        <span class="spinner" id="progress-spinner"></span>
+        Processing Log
+      </div>
+      <div id="progress-log"></div>
+    </div>
+
+    <!-- Output card -->
+    <div class="card" id="output-panel">
+      <div class="card-title">Your Story</div>
+
+      <div class="output-actions">
+        <button class="btn-action btn-download" id="btn-download-docx">
+          ⬇ Download as Word Document (.docx)
+        </button>
+        <button class="btn-action btn-transcript" id="btn-download-transcript">
+          ⬇ Download Raw Transcript
+        </button>
+        <button class="btn-action btn-new" id="btn-new-session">
+          ↺ &nbsp; New Session
+        </button>
+      </div>
+
+      <div id="story-reader">
+        <div id="story-content"></div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer>
+    RPG Novella AI &nbsp;·&nbsp; Running locally on your computer &nbsp;·&nbsp;
+    No data leaves your machine
+  </footer>
+
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════
+// State
+// ══════════════════════════════════════════════════════════
+let selectedFile = null;
+let eventSource  = null;
+
+// ══════════════════════════════════════════════════════════
+// On page load
+// ══════════════════════════════════════════════════════════
+document.addEventListener("DOMContentLoaded", () => {
+  checkStatus();
+  setupFileInput();
+  setupButtons();
+  populateLlmModels();
+});
+
+// ══════════════════════════════════════════════════════════
+// System status check
+// ══════════════════════════════════════════════════════════
+async function checkStatus() {
+  const dot  = document.getElementById("status-dot");
+  const text = document.getElementById("status-text");
+  const list = document.getElementById("model-list");
+
+  try {
+    const res  = await fetch("/api/status");
+    const data = await res.json();
+
+    if (data.ollama_running) {
+      dot.className  = "status-dot ok";
+      text.textContent = "Ollama is running — ready to process sessions.";
+
+      if (data.models && data.models.length > 0) {
+        list.textContent = "Models: " + data.models.join(", ");
+        populateLlmModels(data.models);
+      } else {
+        list.textContent = "No models found — run: ollama pull llama3";
+        dot.className = "status-dot warn";
+        text.textContent = "Ollama is running but no models are downloaded.";
+      }
+    } else {
+      dot.className  = "status-dot error";
+      text.textContent =
+        "Ollama is not running. Find the Ollama icon in your system tray and start it.";
+    }
+  } catch (e) {
+    dot.className  = "status-dot error";
+    text.textContent = "Cannot connect to server. Make sure ui/app.py is running.";
+  }
+}
+
+function populateLlmModels(models) {
+  if (!models || models.length === 0) return;
+
+  const sel = document.getElementById("llm-model");
+  sel.innerHTML = "";
+
+  // Always add the known good options first
+  const defaults = ["llama3", "mistral", "gemma2"];
+
+  // Add whatever is actually installed
+  const toShow = [...new Set([...models, ...defaults])];
+
+  toShow.forEach(m => {
+    const opt = document.createElement("option");
+    opt.value = m;
+    opt.textContent = m;
+    if (m === "llama3" || (models.includes(m) && sel.options.length === 0)) {
+      opt.selected = true;
+    }
+    sel.appendChild(opt);
+  });
+}
+
+// ══════════════════════════════════════════════════════════
+// File input
+// ══════════════════════════════════════════════════════════
+function setupFileInput() {
+  const input    = document.getElementById("file-input");
+  const dropZone = document.getElementById("drop-zone");
+  const label    = document.getElementById("file-chosen");
+  const btnStart = document.getElementById("btn-start");
+
+  function handleFile(file) {
+    if (!file) return;
+    selectedFile = file;
+    label.textContent = `✓  ${file.name}  (${(file.size / 1024 / 1024).toFixed(1)} MB)`;
+    btnStart.disabled = false;
+  }
+
+  input.addEventListener("change", () => handleFile(input.files[0]));
+
+  // Drag and drop support
+  dropZone.addEventListener("dragover", e => {
+    e.preventDefault();
+    dropZone.classList.add("dragover");
+  });
+  dropZone.addEventListener("dragleave", () => {
+    dropZone.classList.remove("dragover");
+  });
+  dropZone.addEventListener("drop", e => {
+    e.preventDefault();
+    dropZone.classList.remove("dragover");
+    handleFile(e.dataTransfer.files[0]);
+  });
+}
+
+// ══════════════════════════════════════════════════════════
+// Button wiring
+// ══════════════════════════════════════════════════════════
+function setupButtons() {
+  document.getElementById("btn-start")
+    .addEventListener("click", startProcessing);
+
+  document.getElementById("btn-download-docx")
+    .addEventListener("click", () => {
+      window.location.href = "/api/download/docx";
+    });
+
+  document.getElementById("btn-download-transcript")
+    .addEventListener("click", () => {
+      window.location.href = "/api/download/transcript";
+    });
+
+  document.getElementById("btn-new-session")
+    .addEventListener("click", resetForNewSession);
+}
+
+// ══════════════════════════════════════════════════════════
+// Start processing
+// ══════════════════════════════════════════════════════════
+async function startProcessing() {
+  if (!selectedFile) return;
+
+  // Show progress panel, hide output panel
+  showPanel("progress-panel");
+  hidePanel("output-panel");
+  clearLog();
+
+  // Disable start button while running
+  document.getElementById("btn-start").disabled = true;
+  document.getElementById("progress-spinner").style.display = "inline-block";
+
+  // Build the form data
+  const formData = new FormData();
+  formData.append("file",          selectedFile);
+  formData.append("whisper_model", document.getElementById("whisper-model").value);
+  formData.append("llm_model",     document.getElementById("llm-model").value);
+  formData.append("dm_only",
+    document.getElementById("dm-only-toggle").checked ? "true" : "false");
+
+  // Send to server
+  try {
+    const res = await fetch("/api/run", {
+      method: "POST",
+      body: formData,
+    });
+
+    if (!res.ok) {
+      const err = await res.json();
+      addLog("ERROR: " + (err.error || "Unknown error starting session."), "error");
+      document.getElementById("btn-start").disabled = false;
+      document.getElementById("progress-spinner").style.display = "none";
+      return;
+    }
+  } catch (e) {
+    addLog("ERROR: Could not reach the server. " + e.message, "error");
+    document.getElementById("btn-start").disabled = false;
+    return;
+  }
+
+  // Start listening for progress
+  startEventStream();
+}
+
+// ══════════════════════════════════════════════════════════
+// Server-Sent Events — real-time progress
+// ══════════════════════════════════════════════════════════
+function startEventStream() {
+  if (eventSource) {
+    eventSource.close();
+  }
+
+  eventSource = new EventSource("/api/progress");
+
+  eventSource.onmessage = (event) => {
+    const data = JSON.parse(event.data);
+
+    // Heartbeat — keep alive, ignore
+    if (data.heartbeat) return;
+
+    // Classify and display the log line
+    if (data.msg) {
+      let cls = "log-line";
+
+      if (data.error)                         cls += " error";
+      else if (data.done && !data.error)      cls += " done";
+      else if (data.msg.startsWith("Step"))   cls += " good";
+      else if (data.msg.startsWith("──") ||
+               data.msg.startsWith("─"))      cls += " sep";
+      else if (data.msg.trim() !== "")        cls += " info";
+
+      addLog(data.msg, cls.replace("log-line ", "").trim() || "");
+    }
+
+    // Pipeline finished
+    if (data.done) {
+      eventSource.close();
+      eventSource = null;
+      document.getElementById("progress-spinner").style.display = "none";
+
+      if (data.error) {
+        addLog("Processing failed. Check the log above.", "error");
+      } else if (data.story) {
+        renderStory(data.story);
+        showPanel("output-panel");
+        // Scroll to the output
+        document.getElementById("output-panel")
+          .scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+  };
+
+  eventSource.onerror = () => {
+    addLog("Lost connection to server.", "error");
+    if (eventSource) eventSource.close();
+    document.getElementById("progress-spinner").style.display = "none";
+  };
+}
+
+// ══════════════════════════════════════════════════════════
+// Story rendering
+// ══════════════════════════════════════════════════════════
+function renderStory(rawText) {
+  const container = document.getElementById("story-content");
+  container.innerHTML = "";
+
+  // Strip the header block we add to novella.txt
+  const lines = rawText.split("\n");
+  let inHeader = false;
+  let pastHeader = false;
+  const storyLines = [];
+
+  for (const line of lines) {
+    if (line.startsWith("=====") && !pastHeader) {
+      inHeader = !inHeader;
+      if (!inHeader) pastHeader = true;
+      continue;
+    }
+    if (inHeader) continue;
+    if (pastHeader || !line.startsWith("===")) {
+      storyLines.push(line);
+    }
+  }
+
+  // Render markdown-lite formatting
+  let html = "";
+  for (const line of storyLines) {
+    const l = line.trim();
+
+    if (l.startsWith("# ")) {
+      html += `<h1>${escHtml(l.slice(2))}</h1>`;
+    } else if (l.startsWith("## ")) {
+      html += `<h2>${escHtml(l.slice(3))}</h2>`;
+    } else if (l === "---" || l === "===") {
+      html += "<hr>";
+    } else if (l === "") {
+      html += ""; // Handled by paragraph wrapping
+    } else {
+      html += `<p>${escHtml(l)}</p>`;
+    }
+  }
+
+  container.innerHTML = html || "<p><em>No content to display.</em></p>";
+}
+
+function escHtml(str) {
+  return str
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+// ══════════════════════════════════════════════════════════
+// Log helpers
+// ══════════════════════════════════════════════════════════
+function addLog(message, type = "") {
+  const log  = document.getElementById("progress-log");
+  const line = document.createElement("div");
+  line.className = "log-line" + (type ? " " + type : "");
+  line.textContent = message;
+  log.appendChild(line);
+  log.scrollTop = log.scrollHeight;
+}
+
+function clearLog() {
+  document.getElementById("progress-log").innerHTML = "";
+}
+
+// ══════════════════════════════════════════════════════════
+// Panel visibility
+// ══════════════════════════════════════════════════════════
+function showPanel(id) {
+  document.getElementById(id).classList.add("visible");
+  document.getElementById(id).style.display = "block";
+}
+
+function hidePanel(id) {
+  document.getElementById(id).classList.remove("visible");
+  document.getElementById(id).style.display = "none";
+}
+
+// ══════════════════════════════════════════════════════════
+// New session reset
+// ══════════════════════════════════════════════════════════
+function resetForNewSession() {
+  selectedFile = null;
+
+  document.getElementById("file-chosen").textContent = "";
+  document.getElementById("file-input").value = "";
+  document.getElementById("btn-start").disabled = true;
+  document.getElementById("dm-only-toggle").checked = false;
+  document.getElementById("story-content").innerHTML = "";
+
+  hidePanel("output-panel");
+  hidePanel("progress-panel");
+  clearLog();
+
+  checkStatus();
+
+  // Scroll back to top
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+</script>
+</body>
+</html>
